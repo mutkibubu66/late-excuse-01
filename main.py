@@ -22,6 +22,15 @@ def validate_excuse(text: str) -> None:
     Exits non-zero with a clear error if the check fails, so a bad
     line never reaches the output file.
     """
+    # Length gate first: an over-long excuse fails on size whatever its
+    # shape, so the size error is the honest one; the shape checks follow.
+    if len(text) > MAX_CHARS:
+        print(
+            f"error: excuse must be at most {MAX_CHARS} characters, "
+            f"got {len(text)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     lines = text.splitlines()
     if len(lines) != 1:
         print(
@@ -31,13 +40,6 @@ def validate_excuse(text: str) -> None:
         sys.exit(1)
     if not text.strip():
         print("error: excuse must not be only whitespace", file=sys.stderr)
-        sys.exit(1)
-    if len(text) > MAX_CHARS:
-        print(
-            f"error: excuse must be at most {MAX_CHARS} characters, "
-            f"got {len(text)}",
-            file=sys.stderr,
-        )
         sys.exit(1)
     if text != text.strip():
         print("error: excuse must not start or end with whitespace",
